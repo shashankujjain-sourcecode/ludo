@@ -28,32 +28,62 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            overscroll-behavior: none;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            height: 100dvh;
         }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: radial-gradient(circle at top left, #1e293b, #0f172a 75%);
             color: #f8fafc;
-            min-height: 100vh;
-            margin: 0;
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
+            overflow: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
         }
 
         h1, h2, h3, .font-display {
             font-family: 'Fredoka', sans-serif;
         }
 
-        /* Board Container & Grid */
+        /* Board Container & Grid - Portrait, Landscape & Desktop Responsive */
         .board-wrapper {
-            width: min(94vw, 560px);
+            width: min(94vw, 49dvh, 560px);
             aspect-ratio: 1 / 1;
             background: #ffffff;
-            border-radius: 18px;
-            padding: 8px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 4px #334155;
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.75), 0 0 0 3px #334155;
             position: relative;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            .board-wrapper {
+                width: min(76dvh, 56vw, 580px);
+                padding: 8px;
+                border-radius: 18px;
+            }
+        }
+
+        /* Landscape Smartphone Optimization */
+        @media (max-height: 540px) and (orientation: landscape) {
+            .board-wrapper {
+                width: min(82dvh, 52vw);
+                padding: 5px;
+                border-radius: 12px;
+            }
         }
 
         .ludo-board {
@@ -156,9 +186,57 @@
         /* Token Overlay Layer */
         .tokens-overlay {
             position: absolute;
-            inset: 8px;
+            inset: 6px;
             pointer-events: none;
             z-index: 25;
+        }
+
+        @media (min-width: 768px) {
+            .tokens-overlay {
+                inset: 8px;
+            }
+        }
+
+        /* Token Styling */
+        .token {
+            position: absolute;
+            width: 5.5%;
+            height: 5.5%;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            pointer-events: auto;
+            cursor: default;
+            transition: left 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.7);
+            border: 2px solid #ffffff;
+        }
+
+        /* Enlarged 44x44px invisible touch hitbox for movable tokens on touchscreens */
+        .token.movable::before {
+            content: '';
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(250, 204, 21, 0) 72%);
+            pointer-events: auto;
+        }
+
+        .token::after {
+            content: '';
+            width: 48%;
+            height: 48%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            pointer-events: none;
         }
 
         /* Token Styling */
@@ -213,10 +291,93 @@
 
         /* 3D Dice Component */
         .dice-scene {
-            width: 58px;
-            height: 58px;
+            width: 48px;
+            height: 48px;
             perspective: 400px;
             cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            .dice-scene {
+                width: 58px;
+                height: 58px;
+            }
+        }
+
+        .dice-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dice-cube.rolling {
+            animation: spinDice 0.42s linear infinite;
+        }
+
+        @keyframes spinDice {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(540deg) rotateZ(180deg); }
+        }
+
+        .dice-face {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(145deg, #ffffff, #e2e8f0);
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 6px;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.08);
+        }
+
+        @media (min-width: 768px) {
+            .dice-face {
+                width: 58px;
+                height: 58px;
+                border-radius: 12px;
+                padding: 8px;
+            }
+        }
+
+        .pip {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1e293b;
+            align-self: center;
+            justify-self: center;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        @media (min-width: 768px) {
+            .pip {
+                width: 10px;
+                height: 10px;
+            }
+        }
+
+        .pip.red-pip { background: #dc2626; width: 10px; height: 10px; }
+
+        .face-1 { transform: rotateY(0deg) translateZ(24px); }
+        .face-6 { transform: rotateY(180deg) translateZ(24px); }
+        .face-2 { transform: rotateY(90deg) translateZ(24px); }
+        .face-5 { transform: rotateY(-90deg) translateZ(24px); }
+        .face-3 { transform: rotateX(90deg) translateZ(24px); }
+        .face-4 { transform: rotateX(-90deg) translateZ(24px); }
+
+        @media (min-width: 768px) {
+            .face-1 { transform: rotateY(0deg) translateZ(29px); }
+            .face-6 { transform: rotateY(180deg) translateZ(29px); }
+            .face-2 { transform: rotateY(90deg) translateZ(29px); }
+            .face-5 { transform: rotateY(-90deg) translateZ(29px); }
+            .face-3 { transform: rotateX(90deg) translateZ(29px); }
+            .face-4 { transform: rotateX(-90deg) translateZ(29px); }
         }
 
         .dice-cube {
@@ -307,6 +468,34 @@
             z-index: 100;
         }
 
+        /* Mobile Quick-Chat & Feed Drawer */
+        .mobile-drawer {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+        .mobile-drawer.closed {
+            transform: translateY(110%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Landscape Smartphone Layout Adjustments */
+        @media (max-height: 540px) and (orientation: landscape) {
+            .landscape-arena {
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 0.75rem !important;
+            }
+            .landscape-side-col {
+                width: 11.5rem !important;
+                grid-template-columns: 1fr !important;
+            }
+            .compact-header {
+                padding-top: 0.25rem !important;
+                padding-bottom: 0.25rem !important;
+            }
+        }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
@@ -318,71 +507,76 @@
     <!-- Confetti Overlay -->
     <canvas id="confetti-canvas"></canvas>
 
-    <!-- Header Bar -->
-    <header class="w-full max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 via-amber-400 to-blue-500 p-0.5 shadow-lg">
-                <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center font-display font-bold text-lg text-white">
+    <!-- Mobile Toast Notification -->
+    <div id="mobile-toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-full bg-slate-900/95 border border-emerald-400/60 text-emerald-300 text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200">
+        Copied!
+    </div>
+
+    <!-- Compact Top Header Bar -->
+    <header class="compact-header w-full max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-red-500 via-amber-400 to-blue-500 p-0.5 shadow-lg">
+                <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center font-display font-bold text-base sm:text-lg text-white">
                     L
                 </div>
             </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-none">LUDO MASTER</h1>
-                    <span id="mode-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 class="text-base sm:text-2xl font-bold tracking-tight text-white leading-none truncate">LUDO MASTER</h1>
+                    <span id="mode-pill" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">
                         Lobby
                     </span>
                 </div>
-                <p class="text-[11px] text-slate-400 font-medium">Online Multiplayer & Royal Pass-and-Play</p>
+                <p class="hidden sm:block text-[11px] text-slate-400 font-medium">Online Multiplayer & Royal Pass-and-Play</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <!-- Room Code Pill (visible when in online room) -->
-            <button id="header-room-badge" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition" title="Click to Copy Room Code">
-                <span>ROOM:</span>
+            <button id="header-room-badge" class="hidden items-center gap-1 px-2.5 py-2 min-h-[40px] rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition" title="Tap to Copy Room Code">
+                <span class="hidden sm:inline">ROOM:</span>
                 <span id="header-room-code" class="font-mono tracking-widest text-white">-----</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
 
-            <button id="sound-toggle-btn" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold shadow-sm" title="Toggle Sound Effects">
+            <button id="sound-toggle-btn" class="p-2 min-w-[40px] min-h-[40px] rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 transition flex items-center justify-center gap-1.5 text-xs font-semibold shadow-sm" title="Toggle Sound Effects">
                 <svg id="sound-icon-on" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
                 </svg>
                 <svg id="sound-icon-off" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
                 </svg>
-                <span class="hidden sm:inline">Sound</span>
+                <span class="hidden md:inline">Sound</span>
             </button>
 
-            <button id="rules-btn" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition text-xs font-semibold shadow-sm">
+            <button id="rules-btn" class="px-2.5 py-2 min-h-[40px] rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 transition text-xs font-semibold shadow-sm">
                 Rules
             </button>
 
-            <button id="open-lobby-btn" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition text-xs font-bold shadow-md shadow-indigo-950/50">
-                Lobby / Mode
+            <button id="open-lobby-btn" class="px-3 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white transition text-xs font-bold shadow-md shadow-indigo-950/50">
+                Menu
             </button>
         </div>
     </header>
 
     <!-- Main Game Arena -->
-    <main class="flex-1 w-full max-w-6xl mx-auto px-3 pb-6 flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-7">
+    <main class="landscape-arena flex-1 w-full max-w-6xl mx-auto px-2.5 sm:px-4 pb-2 md:pb-6 flex flex-col md:flex-row items-center justify-between md:justify-center gap-1.5 sm:gap-3 md:gap-6 min-h-0">
 
         <!-- Left / Top Player Panels (Red & Green) -->
-        <div class="w-full max-w-[560px] lg:w-64 grid grid-cols-2 lg:grid-cols-1 gap-3 order-1">
+        <div class="landscape-side-col w-full max-w-[560px] md:w-64 grid grid-cols-2 md:grid-cols-1 gap-2 sm:gap-3 order-1 shrink-0">
             <!-- Red Player Card -->
-            <div id="card-red" class="player-card bg-slate-800/85 backdrop-blur rounded-2xl p-3.5 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 shrink-0 rounded-full bg-red-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">R</div>
+            <div id="card-red" class="player-card bg-slate-800/85 backdrop-blur rounded-xl sm:rounded-2xl p-2 sm:p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-red-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">R</div>
                         <div class="min-w-0">
-                            <div class="font-display font-bold text-sm text-white flex items-center gap-1.5 truncate">
+                            <div class="font-display font-bold text-xs sm:text-sm text-white flex items-center gap-1 truncate">
                                 <span id="name-red" class="truncate">Red</span>
                                 <span id="rank-red" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-sans font-bold">#1</span>
                             </div>
-                            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                                <span id="badge-red" class="px-1.5 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[10px]">Player</span>
-                                <span id="progress-red">Home: 0/4</span>
+                            <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400">
+                                <span id="badge-red" class="px-1 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[9px] sm:text-[10px]">Player</span>
+                                <span id="progress-red">0/4</span>
                             </div>
                         </div>
                     </div>
@@ -391,18 +585,18 @@
             </div>
 
             <!-- Green Player Card -->
-            <div id="card-green" class="player-card bg-slate-800/85 backdrop-blur rounded-2xl p-3.5 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 shrink-0 rounded-full bg-emerald-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">G</div>
+            <div id="card-green" class="player-card bg-slate-800/85 backdrop-blur rounded-xl sm:rounded-2xl p-2 sm:p-3.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-emerald-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">G</div>
                         <div class="min-w-0">
-                            <div class="font-display font-bold text-sm text-white flex items-center gap-1.5 truncate">
+                            <div class="font-display font-bold text-xs sm:text-sm text-white flex items-center gap-1 truncate">
                                 <span id="name-green" class="truncate">Green</span>
                                 <span id="rank-green" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-sans font-bold">#1</span>
                             </div>
-                            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                                <span id="badge-green" class="px-1.5 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[10px]">Bot</span>
-                                <span id="progress-green">Home: 0/4</span>
+                            <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400">
+                                <span id="badge-green" class="px-1 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[9px] sm:text-[10px]">Bot</span>
+                                <span id="progress-green">0/4</span>
                             </div>
                         </div>
                     </div>
@@ -411,7 +605,7 @@
             </div>
 
             <!-- Social Quick-Chat & Emoji Bar (Desktop Left Column) -->
-            <div id="social-panel-desktop" class="hidden lg:flex flex-col bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3 gap-2.5">
+            <div id="social-panel-desktop" class="hidden md:flex flex-col bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3 gap-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reactions & Chat</span>
                     <span class="text-[10px] text-slate-500">Live Room</span>
@@ -435,18 +629,21 @@
         </div>
 
         <!-- Center Board Arena -->
-        <div class="flex flex-col items-center gap-2.5 order-2">
+        <div class="flex flex-col items-center justify-center gap-1.5 sm:gap-2 order-2 min-h-0">
             <!-- Status & Turn Timer Banner -->
-            <div id="status-banner" class="w-full max-w-[560px] bg-slate-800/95 border border-slate-700/90 rounded-xl px-4 py-2 flex items-center justify-between gap-2 shadow-md">
+            <div id="status-banner" class="w-full max-w-[560px] bg-slate-800/95 border border-slate-700/90 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 shadow-md relative overflow-hidden">
+                <!-- Animated Turn Timer Progress Bar -->
+                <div id="turn-timer-bar" class="absolute bottom-0 left-0 h-[2.5px] bg-amber-400 transition-all duration-500" style="width: 100%"></div>
+
                 <div class="flex items-center gap-2 min-w-0">
-                    <span id="status-indicator" class="w-3 h-3 shrink-0 rounded-full bg-red-500"></span>
-                    <span id="status-text" class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Open Lobby to play Online or Local!</span>
+                    <span id="status-indicator" class="w-2.5 h-2.5 shrink-0 rounded-full bg-red-500"></span>
+                    <span id="status-text" class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Open Menu to play Online or Local!</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <span id="six-streak-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="six-streak-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
                         6s: 1/3
                     </span>
-                    <span id="turn-timer-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">
+                    <span id="turn-timer-badge" class="text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">
                         30s
                     </span>
                 </div>
@@ -509,23 +706,23 @@
             </div>
         </div>
 
-        <!-- Right / Bottom Player Panels & Dice Control -->
-        <div class="w-full max-w-[560px] lg:w-64 flex flex-col gap-3 order-3">
+        <!-- Right / Bottom Player Panels & Sticky Thumb-Zone Dice Control -->
+        <div class="landscape-side-col w-full max-w-[560px] md:w-64 flex flex-col gap-1.5 sm:gap-3 order-3 shrink-0">
             <!-- Blue & Yellow Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+            <div class="grid grid-cols-2 md:grid-cols-1 gap-2 sm:gap-3">
                 <!-- Blue Player Card -->
-                <div id="card-blue" class="player-card bg-slate-800/85 backdrop-blur rounded-2xl p-3.5 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-8 h-8 shrink-0 rounded-full bg-blue-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">B</div>
+                <div id="card-blue" class="player-card bg-slate-800/85 backdrop-blur rounded-xl sm:rounded-2xl p-2 sm:p-3.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-blue-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">B</div>
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-white flex items-center gap-1.5 truncate">
+                                <div class="font-display font-bold text-xs sm:text-sm text-white flex items-center gap-1 truncate">
                                     <span id="name-blue" class="truncate">Blue</span>
                                     <span id="rank-blue" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-sans font-bold">#1</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                                    <span id="badge-blue" class="px-1.5 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[10px]">Bot</span>
-                                    <span id="progress-blue">Home: 0/4</span>
+                                <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400">
+                                    <span id="badge-blue" class="px-1 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[9px] sm:text-[10px]">Bot</span>
+                                    <span id="progress-blue">0/4</span>
                                 </div>
                             </div>
                         </div>
@@ -534,18 +731,18 @@
                 </div>
 
                 <!-- Yellow Player Card -->
-                <div id="card-yellow" class="player-card bg-slate-800/85 backdrop-blur rounded-2xl p-3.5 flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-8 h-8 shrink-0 rounded-full bg-amber-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">Y</div>
+                <div id="card-yellow" class="player-card bg-slate-800/85 backdrop-blur rounded-xl sm:rounded-2xl p-2 sm:p-3.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-amber-500 border-2 border-white shadow flex items-center justify-center font-bold text-xs text-white">Y</div>
                             <div class="min-w-0">
-                                <div class="font-display font-bold text-sm text-white flex items-center gap-1.5 truncate">
+                                <div class="font-display font-bold text-xs sm:text-sm text-white flex items-center gap-1 truncate">
                                     <span id="name-yellow" class="truncate">Yellow</span>
                                     <span id="rank-yellow" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-sans font-bold">#1</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                                    <span id="badge-yellow" class="px-1.5 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[10px]">Bot</span>
-                                    <span id="progress-yellow">Home: 0/4</span>
+                                <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400">
+                                    <span id="badge-yellow" class="px-1 py-0.2 rounded bg-slate-700/90 text-slate-300 text-[9px] sm:text-[10px]">Bot</span>
+                                    <span id="progress-yellow">0/4</span>
                                 </div>
                             </div>
                         </div>
@@ -554,10 +751,10 @@
                 </div>
             </div>
 
-            <!-- Interactive Dice Controller Box -->
-            <div class="bg-slate-800/95 border border-slate-700 rounded-2xl p-4 flex items-center justify-between lg:flex-col lg:justify-center gap-3.5 shadow-xl">
-                <div class="flex items-center gap-4">
-                    <div id="dice-trigger" class="dice-scene" title="Click or press Space to Roll Dice">
+            <!-- Interactive Sticky Thumb-Zone Dice Controller Box -->
+            <div id="dice-card-container" class="bg-slate-800/95 border border-slate-700 rounded-2xl p-2.5 sm:p-4 flex items-center justify-between md:flex-col md:justify-center gap-2.5 sm:gap-3.5 shadow-xl cursor-pointer md:cursor-default">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="dice-trigger" class="dice-scene" title="Tap or press Space to Roll Dice">
                         <div id="dice-cube" class="dice-cube">
                             <!-- Face 1 -->
                             <div class="dice-face face-1">
@@ -597,38 +794,32 @@
                             </div>
                         </div>
                     </div>
-                    <div class="lg:hidden">
-                        <div id="dice-turn-label-mobile" class="font-display font-bold text-base text-white">Red's Turn</div>
-                        <div id="dice-sub-label-mobile" class="text-xs text-slate-400">Tap dice or button to roll</div>
+                    <div class="md:hidden min-w-0">
+                        <div id="dice-turn-label-mobile" class="font-display font-bold text-sm text-white truncate">Red's Turn</div>
+                        <div id="dice-sub-label-mobile" class="text-[11px] text-slate-400 truncate">Tap to roll dice</div>
                     </div>
                 </div>
 
-                <div class="text-center hidden lg:block">
+                <div class="text-center hidden md:block">
                     <div id="dice-turn-label" class="font-display font-bold text-lg text-white">Red's Turn</div>
                     <div id="dice-sub-label" class="text-xs text-slate-400">Click dice or press Space</div>
                 </div>
 
-                <button id="roll-btn" class="px-5 py-3 lg:w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-display font-bold text-sm tracking-wide shadow-lg shadow-amber-500/25 transition disabled:opacity-40 disabled:pointer-events-none">
-                    ROLL DICE
-                </button>
-            </div>
+                <div class="flex items-center gap-2 md:w-full shrink-0">
+                    <!-- Collapsible Mobile Chat / Feed Drawer Trigger -->
+                    <button id="mobile-chat-toggle-btn" type="button" class="md:hidden relative w-12 h-[54px] rounded-xl bg-slate-900 hover:bg-slate-700 active:scale-95 border border-slate-700 flex items-center justify-center text-lg text-slate-200 transition" title="Chat & Reactions">
+                        💬
+                        <span id="mobile-chat-unread" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-slate-900"></span>
+                    </button>
 
-            <!-- Mobile Quick Reactions Bar -->
-            <div class="flex lg:hidden items-center justify-between gap-1.5 bg-slate-800/80 border border-slate-700/80 rounded-xl p-2">
-                <div class="flex items-center gap-1">
-                    <button type="button" data-emoji="👏" class="emoji-btn w-8 h-8 rounded-lg bg-slate-900 text-sm">👏</button>
-                    <button type="button" data-emoji="😂" class="emoji-btn w-8 h-8 rounded-lg bg-slate-900 text-sm">😂</button>
-                    <button type="button" data-emoji="😱" class="emoji-btn w-8 h-8 rounded-lg bg-slate-900 text-sm">😱</button>
-                    <button type="button" data-emoji="🔥" class="emoji-btn w-8 h-8 rounded-lg bg-slate-900 text-sm">🔥</button>
-                </div>
-                <div class="flex items-center gap-1 overflow-x-auto">
-                    <button type="button" data-chat="Nice move! 🎯" class="chat-preset-btn px-2 py-1.5 rounded-lg bg-slate-900 text-[11px] text-slate-200 whitespace-nowrap">Nice! 🎯</button>
-                    <button type="button" data-chat="Nooo! 😭" class="chat-preset-btn px-2 py-1.5 rounded-lg bg-slate-900 text-[11px] text-slate-200 whitespace-nowrap">Nooo! 😭</button>
+                    <button id="roll-btn" class="px-5 min-h-[54px] md:min-h-[48px] md:w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-display font-bold text-sm sm:text-base tracking-wide shadow-lg shadow-amber-500/25 transition disabled:opacity-40 disabled:pointer-events-none">
+                        ROLL DICE
+                    </button>
                 </div>
             </div>
 
-            <!-- Match Feed & Live Chat Log -->
-            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3">
+            <!-- Match Feed & Live Chat Log (Desktop Inline) -->
+            <div class="hidden md:block bg-slate-900/85 border border-slate-800 rounded-2xl p-3">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 flex justify-between">
                     <span>Match Feed & Chat</span>
                     <span id="connection-status-text" class="text-emerald-400">● Ready</span>
@@ -640,25 +831,58 @@
         </div>
     </main>
 
+    <!-- Collapsible Mobile Quick-Chat, Emoji & Match Feed Drawer -->
+    <div id="mobile-social-drawer" class="mobile-drawer closed md:hidden fixed inset-x-0 bottom-0 z-45 bg-slate-900/98 backdrop-blur-xl border-t border-slate-700 rounded-t-3xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-sm text-white">Live Chat & Reactions</span>
+                <span id="mobile-connection-badge" class="text-[10px] font-semibold text-emerald-400">● Ready</span>
+            </div>
+            <button id="close-mobile-drawer-btn" type="button" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-sm font-bold active:scale-90">✕</button>
+        </div>
+
+        <!-- Large Touch-Friendly Emoji Reactions -->
+        <div class="grid grid-cols-5 gap-2 mb-2.5">
+            <button type="button" data-emoji="👏" class="emoji-btn min-h-[44px] rounded-xl bg-slate-800 active:bg-slate-700 text-xl flex items-center justify-center transition active:scale-90">👏</button>
+            <button type="button" data-emoji="😂" class="emoji-btn min-h-[44px] rounded-xl bg-slate-800 active:bg-slate-700 text-xl flex items-center justify-center transition active:scale-90">😂</button>
+            <button type="button" data-emoji="😱" class="emoji-btn min-h-[44px] rounded-xl bg-slate-800 active:bg-slate-700 text-xl flex items-center justify-center transition active:scale-90">😱</button>
+            <button type="button" data-emoji="🔥" class="emoji-btn min-h-[44px] rounded-xl bg-slate-800 active:bg-slate-700 text-xl flex items-center justify-center transition active:scale-90">🔥</button>
+            <button type="button" data-emoji="👑" class="emoji-btn min-h-[44px] rounded-xl bg-slate-800 active:bg-slate-700 text-xl flex items-center justify-center transition active:scale-90">👑</button>
+        </div>
+
+        <!-- Preset Quick Chat Buttons -->
+        <div class="grid grid-cols-2 gap-2 mb-3">
+            <button type="button" data-chat="Good luck! 🍀" class="chat-preset-btn min-h-[42px] px-3 rounded-xl bg-slate-800 active:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-200 transition">Good luck! 🍀</button>
+            <button type="button" data-chat="Nice move! 🎯" class="chat-preset-btn min-h-[42px] px-3 rounded-xl bg-slate-800 active:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-200 transition">Nice move! 🎯</button>
+            <button type="button" data-chat="Nooo! 😭" class="chat-preset-btn min-h-[42px] px-3 rounded-xl bg-slate-800 active:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-200 transition">Nooo! 😭</button>
+            <button type="button" data-chat="Hurry up! ⏱️" class="chat-preset-btn min-h-[42px] px-3 rounded-xl bg-slate-800 active:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-200 transition">Hurry up! ⏱️</button>
+        </div>
+
+        <!-- Mobile Match Feed History -->
+        <div id="mobile-game-log" class="h-24 overflow-y-auto bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1 text-xs text-slate-300">
+            <div class="text-slate-400">Welcome to Ludo Master!</div>
+        </div>
+    </div>
+
     <!-- Multiplayer & Local Setup Modal -->
-    <div id="lobby-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto">
+    <div id="lobby-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl my-auto max-h-[92dvh] overflow-y-auto">
             <!-- Modal Header -->
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="text-2xl font-display font-bold text-white">Play Ludo Master</h2>
-                    <p class="text-xs text-slate-400">Play Online with Friends or Local Pass & Play</p>
+                    <h2 class="text-xl sm:text-2xl font-display font-bold text-white">Play Ludo Master</h2>
+                    <p class="text-xs text-slate-400">Online Multiplayer or Local Pass & Play</p>
                 </div>
-                <button id="close-lobby-btn" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+                <button id="close-lobby-btn" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
             </div>
 
             <!-- Mode Tabs -->
-            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-2xl border border-slate-800 mb-5">
-                <button id="tab-online" type="button" class="py-2.5 rounded-xl font-display font-bold text-sm bg-indigo-600 text-white shadow transition">
-                    🌐 Online Multiplayer
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-2xl border border-slate-800 mb-4">
+                <button id="tab-online" type="button" class="min-h-[46px] py-2.5 rounded-xl font-display font-bold text-sm bg-indigo-600 text-white shadow transition">
+                    🌐 Online Room
                 </button>
-                <button id="tab-local" type="button" class="py-2.5 rounded-xl font-display font-bold text-sm text-slate-400 hover:text-white transition">
-                    🎮 Local / vs AI
+                <button id="tab-local" type="button" class="min-h-[46px] py-2.5 rounded-xl font-display font-bold text-sm text-slate-400 hover:text-white transition">
+                    🎮 Local / AI
                 </button>
             </div>
 
@@ -667,11 +891,11 @@
                 <!-- Player Nickname Input -->
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Your Display Name</label>
-                    <input id="online-nickname" type="text" maxlength="14" placeholder="Enter your nickname..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-indigo-500">
+                    <input id="online-nickname" type="text" maxlength="14" placeholder="Enter your nickname..." class="w-full min-h-[48px] bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold text-white focus:outline-none focus:border-indigo-500">
                 </div>
 
                 <!-- Step 1: Create or Join Room (Shown when not in a room) -->
-                <div id="online-entry-view" class="space-y-4">
+                <div id="online-entry-view" class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <!-- Create Room Card -->
                         <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 flex flex-col justify-between">
@@ -679,7 +903,7 @@
                                 <div class="text-sm font-display font-bold text-white mb-1">Create New Room</div>
                                 <p class="text-xs text-slate-400 mb-3">Host a private match and share a 5-character room code.</p>
                             </div>
-                            <button id="create-room-btn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-sm shadow transition">
+                            <button id="create-room-btn" type="button" class="w-full min-h-[48px] py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-display font-bold text-sm shadow transition">
                                 Create Room
                             </button>
                         </div>
@@ -688,30 +912,30 @@
                         <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 flex flex-col justify-between">
                             <div>
                                 <div class="text-sm font-display font-bold text-white mb-1">Join Room</div>
-                                <input id="join-code-input" type="text" maxlength="5" placeholder="CODE (e.g. AB12C)" class="w-full uppercase font-mono tracking-widest text-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400 mb-2.5">
+                                <input id="join-code-input" type="text" maxlength="5" placeholder="CODE (e.g. AB12C)" class="w-full min-h-[46px] uppercase font-mono tracking-widest text-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400 mb-2.5">
                             </div>
-                            <button id="join-room-btn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm shadow transition">
+                            <button id="join-room-btn" type="button" class="w-full min-h-[48px] py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-display font-bold text-sm shadow transition">
                                 Join Match
                             </button>
                         </div>
                     </div>
 
-                    <div id="online-error-msg" class="hidden text-xs text-rose-400 font-semibold text-center bg-rose-500/10 border border-rose-500/30 rounded-xl py-2 px-3"></div>
+                    <div id="online-error-msg" class="hidden text-xs text-rose-400 font-semibold text-center bg-rose-500/10 border border-rose-500/30 rounded-xl py-2.5 px-3"></div>
                 </div>
 
                 <!-- Step 2: Active Room Lobby (Shown once inside a room) -->
-                <div id="online-room-view" class="hidden space-y-4">
+                <div id="online-room-view" class="hidden space-y-3.5">
                     <!-- Room Code Share Banner -->
-                    <div class="bg-slate-800/90 border border-indigo-500/40 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div class="bg-slate-800/90 border border-indigo-500/40 rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Room Invite Code</div>
-                            <div id="lobby-room-code" class="text-2xl font-mono font-extrabold tracking-widest text-white">-----</div>
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Room Invite Code</div>
+                            <div id="lobby-room-code" class="text-xl sm:text-2xl font-mono font-extrabold tracking-widest text-white">-----</div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button id="copy-code-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                            <button id="copy-code-btn" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition">
                                 <span id="copy-code-label">Copy Code</span>
                             </button>
-                            <button id="leave-room-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-rose-600/80 text-slate-200 hover:text-white text-xs font-bold transition">
+                            <button id="leave-room-btn" type="button" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-700 hover:bg-rose-600/80 active:scale-95 text-slate-200 hover:text-white text-xs font-bold transition">
                                 Leave
                             </button>
                         </div>
@@ -729,11 +953,11 @@
                     </div>
 
                     <!-- Ready & Host Start Controls -->
-                    <div class="flex items-center gap-2.5 pt-1">
-                        <button id="toggle-ready-btn" type="button" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-bold text-sm transition">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                        <button id="toggle-ready-btn" type="button" class="flex-1 min-h-[48px] py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-white font-display font-bold text-sm transition">
                             Mark Ready
                         </button>
-                        <button id="host-start-online-btn" type="button" class="hidden flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-sm shadow-lg transition disabled:opacity-40">
+                        <button id="host-start-online-btn" type="button" class="hidden flex-1 min-h-[48px] py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-display font-bold text-sm shadow-lg transition disabled:opacity-40">
                             Start Online Game
                         </button>
                     </div>
@@ -741,64 +965,64 @@
             </div>
 
             <!-- LOCAL PASS & PLAY / AI PANEL -->
-            <div id="panel-local" class="hidden space-y-4">
+            <div id="panel-local" class="hidden space-y-3.5">
                 <!-- Quick Presets -->
                 <div class="grid grid-cols-3 gap-2">
-                    <button type="button" data-preset="solo" class="preset-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 text-xs font-semibold text-slate-200 transition">
+                    <button type="button" data-preset="solo" class="preset-btn min-h-[44px] py-2 px-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 active:scale-95 border border-slate-700 hover:border-indigo-500 text-xs font-semibold text-slate-200 transition">
                         1P vs 3 Bots
                     </button>
-                    <button type="button" data-preset="duel" class="preset-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 text-xs font-semibold text-slate-200 transition">
+                    <button type="button" data-preset="duel" class="preset-btn min-h-[44px] py-2 px-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 active:scale-95 border border-slate-700 hover:border-indigo-500 text-xs font-semibold text-slate-200 transition">
                         1v1 Diagonal
                     </button>
-                    <button type="button" data-preset="party" class="preset-btn py-2 px-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 text-xs font-semibold text-slate-200 transition">
+                    <button type="button" data-preset="party" class="preset-btn min-h-[44px] py-2 px-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 active:scale-95 border border-slate-700 hover:border-indigo-500 text-xs font-semibold text-slate-200 transition">
                         4 Humans
                     </button>
                 </div>
 
                 <!-- Player Slots -->
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between bg-slate-800/70 p-3 rounded-2xl border border-slate-700/70">
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between bg-slate-800/70 p-2.5 sm:p-3 rounded-2xl border border-slate-700/70">
                         <div class="flex items-center gap-3">
                             <span class="w-5 h-5 rounded-full bg-red-500 border-2 border-white"></span>
                             <span class="font-display font-semibold text-white">Red</span>
                         </div>
-                        <select id="select-red" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
+                        <select id="select-red" class="min-h-[42px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
                             <option value="human" selected>Human Player</option>
                             <option value="bot">Smart Bot</option>
                             <option value="off">Disabled</option>
                         </select>
                     </div>
 
-                    <div class="flex items-center justify-between bg-slate-800/70 p-3 rounded-2xl border border-slate-700/70">
+                    <div class="flex items-center justify-between bg-slate-800/70 p-2.5 sm:p-3 rounded-2xl border border-slate-700/70">
                         <div class="flex items-center gap-3">
                             <span class="w-5 h-5 rounded-full bg-emerald-500 border-2 border-white"></span>
                             <span class="font-display font-semibold text-white">Green</span>
                         </div>
-                        <select id="select-green" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
+                        <select id="select-green" class="min-h-[42px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
                             <option value="human">Human Player</option>
                             <option value="bot" selected>Smart Bot</option>
                             <option value="off">Disabled</option>
                         </select>
                     </div>
 
-                    <div class="flex items-center justify-between bg-slate-800/70 p-3 rounded-2xl border border-slate-700/70">
+                    <div class="flex items-center justify-between bg-slate-800/70 p-2.5 sm:p-3 rounded-2xl border border-slate-700/70">
                         <div class="flex items-center gap-3">
                             <span class="w-5 h-5 rounded-full bg-amber-500 border-2 border-white"></span>
                             <span class="font-display font-semibold text-white">Yellow</span>
                         </div>
-                        <select id="select-yellow" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
+                        <select id="select-yellow" class="min-h-[42px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
                             <option value="human">Human Player</option>
                             <option value="bot" selected>Smart Bot</option>
                             <option value="off">Disabled</option>
                         </select>
                     </div>
 
-                    <div class="flex items-center justify-between bg-slate-800/70 p-3 rounded-2xl border border-slate-700/70">
+                    <div class="flex items-center justify-between bg-slate-800/70 p-2.5 sm:p-3 rounded-2xl border border-slate-700/70">
                         <div class="flex items-center gap-3">
                             <span class="w-5 h-5 rounded-full bg-blue-500 border-2 border-white"></span>
                             <span class="font-display font-semibold text-white">Blue</span>
                         </div>
-                        <select id="select-blue" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
+                        <select id="select-blue" class="min-h-[42px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
                             <option value="human">Human Player</option>
                             <option value="bot" selected>Smart Bot</option>
                             <option value="off">Disabled</option>
@@ -810,7 +1034,7 @@
                     Please enable at least 2 players to start!
                 </div>
 
-                <button id="start-local-btn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-base shadow-lg transition">
+                <button id="start-local-btn" type="button" class="w-full min-h-[50px] py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-display font-bold text-base shadow-lg transition">
                     Start Local Match
                 </button>
             </div>
@@ -905,10 +1129,33 @@
 
         function updateConnectionBadge(text, colorClass) {
             const el = document.getElementById('connection-status-text');
+            const mobEl = document.getElementById('mobile-connection-badge');
             if (el) {
                 el.textContent = '● ' + text;
                 el.className = colorClass;
             }
+            if (mobEl) {
+                mobEl.textContent = '● ' + text;
+                mobEl.className = 'text-[10px] font-semibold ' + colorClass;
+            }
+        }
+
+        function triggerHaptic(pattern = 15) {
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                try {
+                    navigator.vibrate(pattern);
+                } catch (e) {}
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('mobile-toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 1800);
         }
 
         // ==========================================
@@ -1686,6 +1933,7 @@
 
             if (evt.type === 'rolled' || evt.type === 'no_moves' || evt.type === 'three_sixes') {
                 sfx.roll();
+                triggerHaptic([18, 25, 22]);
                 await animateDiceToFace(evt.dice);
                 if (evt.message) addLog(evt.message, evt.color);
                 renderBoardTokens();
@@ -1696,13 +1944,17 @@
             }
 
             if (evt.type === 'move') {
+                triggerHaptic(15);
                 await animateTokenStepByStep(evt.color, evt.tokenIdx, evt.fromStep, evt.toStep);
                 if (evt.captured && evt.captured.length > 0) {
                     sfx.capture();
+                    triggerHaptic([45, 40, 75]);
                 } else if (evt.reachedHome) {
                     sfx.home();
+                    triggerHaptic([30, 35, 60]);
                 } else if (evt.fromStep === -1) {
                     sfx.deploy();
+                    triggerHaptic([20, 20, 35]);
                 }
                 if (evt.message) addLog(evt.message, evt.color);
                 renderBoardTokens();
@@ -1710,6 +1962,7 @@
                 isAnimating = false;
 
                 if (state.status === 'finished') {
+                    triggerHaptic([60, 50, 60, 50, 120]);
                     showVictoryPodium();
                 } else {
                     scheduleBotIfNeeded();
@@ -1863,16 +2116,23 @@
             if (turnTimerInterval) clearInterval(turnTimerInterval);
             turnTimerInterval = setInterval(() => {
                 const badge = document.getElementById('turn-timer-badge');
+                const bar = document.getElementById('turn-timer-bar');
                 if (state.status !== 'playing') {
                     badge.textContent = '--';
+                    if (bar) bar.style.width = '100%';
                     return;
                 }
                 const remaining = Math.max(0, Math.ceil((state.turnDeadline - Date.now()) / 1000));
                 badge.textContent = `${remaining}s`;
+                if (bar) {
+                    const pct = Math.max(0, Math.min(100, (remaining / 30) * 100));
+                    bar.style.width = `${pct}%`;
+                    bar.style.backgroundColor = remaining <= 7 ? '#f43f5e' : (COLOR_HEX[state.turn] || '#fbbf24');
+                }
                 if (remaining <= 7) {
-                    badge.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse';
+                    badge.className = 'text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse';
                 } else {
-                    badge.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700';
+                    badge.className = 'text-[10px] sm:text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700';
                 }
 
                 // Auto-play on timeout if we own the turn (or are host in online mode)
@@ -2091,17 +2351,23 @@
 
         function addLog(message, color = null) {
             const log = document.getElementById('game-log');
-            const item = document.createElement('div');
+            const mobLog = document.getElementById('mobile-game-log');
             const dot = color ? `<span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${COLOR_HEX[color]}"></span>` : '';
-            item.innerHTML = `${dot}<span>${message}</span>`;
-            log.prepend(item);
-            while (log.children.length > 35) {
-                log.removeChild(log.lastChild);
-            }
+
+            [log, mobLog].forEach(container => {
+                if (!container) return;
+                const item = document.createElement('div');
+                item.innerHTML = `${dot}<span>${message}</span>`;
+                container.prepend(item);
+                while (container.children.length > 35) {
+                    container.removeChild(container.lastChild);
+                }
+            });
         }
 
         // Social Quick-Chat & Floating Emoji Reactions
         async function sendSocialReaction(text, isEmoji) {
+            triggerHaptic(12);
             const senderColor = getMyOnlineColor() || state.turn || 'red';
             const senderName = state.players[senderColor]?.name || getSanitizedNickname();
             const payload = {
@@ -2122,6 +2388,13 @@
         function displayIncomingSocial(chatObj) {
             sfx.chat();
             addLog(`<strong>${chatObj.name}:</strong> ${chatObj.text}`, chatObj.color);
+
+            // Show unread indicator if mobile drawer is closed
+            const drawer = document.getElementById('mobile-social-drawer');
+            const unreadDot = document.getElementById('mobile-chat-unread');
+            if (drawer && drawer.classList.contains('closed') && unreadDot) {
+                unreadDot.classList.remove('hidden');
+            }
 
             // Spawn floating bubble near the sender's player card
             const card = document.getElementById(`card-${chatObj.color}`);
@@ -2193,7 +2466,7 @@
                 if (slot.type === 'open') {
                     const claimBtn = document.createElement('button');
                     claimBtn.type = 'button';
-                    claimBtn.className = 'px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition';
+                    claimBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-bold transition';
                     claimBtn.textContent = 'Join Slot';
                     claimBtn.onclick = () => selectOnlineSlot(color);
                     actionsDiv.appendChild(claimBtn);
@@ -2202,7 +2475,7 @@
                 if (isHost && slot.type !== 'human') {
                     const botBtn = document.createElement('button');
                     botBtn.type = 'button';
-                    botBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition';
+                    botBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-200 text-xs font-semibold transition';
                     botBtn.textContent = slot.type === 'bot' ? 'Remove Bot' : '+ Bot';
                     botBtn.onclick = () => toggleOnlineBotSlot(color);
                     actionsDiv.appendChild(botBtn);
@@ -2472,6 +2745,8 @@
             const handleCopyCode = () => {
                 if (!roomCode) return;
                 copyTextFallback(roomCode);
+                triggerHaptic(20);
+                showToast(`Room Code ${roomCode} copied!`);
                 const lbl = document.getElementById('copy-code-label');
                 lbl.textContent = 'Copied!';
                 addLog(`Copied Room Code "${roomCode}" to clipboard.`);
@@ -2495,14 +2770,38 @@
                 }
             });
 
-            // Dice Roll Triggers (Button, 3D Cube, Spacebar)
-            document.getElementById('roll-btn').addEventListener('click', () => triggerDiceRoll(false));
-            document.getElementById('dice-trigger').addEventListener('click', () => triggerDiceRoll(false));
+            // Dice Roll Triggers (Button, 3D Cube, Entire Mobile Dice Card, Spacebar)
+            document.getElementById('roll-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerDiceRoll(false);
+            });
+            document.getElementById('dice-trigger').addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerDiceRoll(false);
+            });
+            document.getElementById('dice-card-container').addEventListener('click', (e) => {
+                if (e.target.closest('#mobile-chat-toggle-btn')) return;
+                triggerDiceRoll(false);
+            });
             window.addEventListener('keydown', (e) => {
                 if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
                     e.preventDefault();
                     triggerDiceRoll(false);
                 }
+            });
+
+            // Collapsible Mobile Chat & Reactions Drawer
+            const mobileDrawer = document.getElementById('mobile-social-drawer');
+            const unreadDot = document.getElementById('mobile-chat-unread');
+            document.getElementById('mobile-chat-toggle-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileDrawer.classList.toggle('closed');
+                if (!mobileDrawer.classList.contains('closed') && unreadDot) {
+                    unreadDot.classList.add('hidden');
+                }
+            });
+            document.getElementById('close-mobile-drawer-btn').addEventListener('click', () => {
+                mobileDrawer.classList.add('closed');
             });
 
             // Social Emoji & Chat Buttons
